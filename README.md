@@ -1,6 +1,8 @@
 # Nik's Wall Height
 
 ![Foundry v14](https://img.shields.io/badge/Foundry-v14-orange)
+[![Latest Downloads](https://img.shields.io/github/downloads/nschoenwald/niks-wall-height/latest/module.zip?label=latest%20downloads)](https://github.com/nschoenwald/niks-wall-height/releases/latest)
+[![Total Downloads](https://img.shields.io/github/downloads/nschoenwald/niks-wall-height/module.zip?label=total%20downloads)](https://github.com/nschoenwald/niks-wall-height/releases)
 
 **Nik's Wall Height** gives walls a bottom and a top elevation. Anything above or below a wall ignores it: a token
 flying over a hedge, a lantern hanging above a low wall, a giant looking over a fence.
