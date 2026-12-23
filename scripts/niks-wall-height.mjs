@@ -1,9 +1,11 @@
 import { registerCompatibility } from "./compat.mjs";
 import { MOD_ID } from "./constants.mjs";
-import { registerDetectionHooks, registerDetectionPatches, registerDetectionSetting } from "./detection.mjs";
+import { registerDetectionHooks, registerDetectionPatches, registerDetectionSettings } from "./detection.mjs";
 import { patchWallCreation, registerDefaults } from "./defaults.mjs";
+import { registerEyePatches, registerEyeSetting } from "./eyes.mjs";
 import { refreshAllLabels, refreshLabel, registerLabels } from "./labels.mjs";
 import { registerPolygonPatches } from "./polygon.mjs";
+import { registerRegionPatches } from "./regions.mjs";
 import { registerWallConfig } from "./wall-config.mjs";
 
 function registerSettings() {
@@ -25,29 +27,25 @@ function registerSettings() {
       initial: 1 }),
     onChange: () => refreshAllLabels()
   });
-  registerDetectionSetting();
+  registerDetectionSettings();
+  registerEyeSetting();
 }
 
 /**
- * Core only re-initializes a wall's edge (and with it vision, lighting, sound and planned movement) when one of
- * the wall's own fields changes. A height change is a flag change, so refresh everything that depends on walls.
- * Debounced, because the wall palette updates many walls at once.
+ * Core only handles a changed edge when one of the wall's own fields changes. A height change is a flag change, so
+ * pass it to core's handler for changed edges. It refreshes vision, lighting, sound, planned movement and the areas of
+ * regions restricted by walls, for the restriction types the wall blocks.
  */
-const refreshPerception = foundry.utils.debounce(() => {
-  if (!canvas.ready) return;
-  canvas.perception.update({
-    initializeVision: true,
-    initializeLighting: true,
-    initializeSounds: true,
-    refreshVision: true
-  });
-  canvas.tokens.recalculatePlannedMovementPaths();
-}, 20);
-
 function onUpdateWall(doc, changed) {
   const flagsChanged = Object.keys(changed.flags ?? {}).some(k => k.includes(MOD_ID));
-  if (!flagsChanged || (doc.parent !== canvas.scene)) return;
-  refreshPerception();
+  if (!flagsChanged) return;
+  const edge = doc.edge; // Null while the scene's edges aren't initialized
+  if (edge) {
+    const types = new Set(CONST.EDGE_RESTRICTION_TYPES.filter(type => edge[type]));
+    for (const level of doc.parent.levels) {
+      if (doc.includedInLevel(level)) doc._onEdgeChange(level, edge, edge, types);
+    }
+  }
   refreshLabel(doc.object);
 }
 
@@ -67,5 +65,7 @@ Hooks.once("init", () => {
 Hooks.once("setup", () => {
   registerPolygonPatches();
   registerDetectionPatches();
+  registerRegionPatches();
+  registerEyePatches();
   patchWallCreation();
 });

@@ -9,6 +9,11 @@ import { MOD_ID } from "./constants.mjs";
 import { getWallHeight, passesWall } from "./heights.mjs";
 import { wrapMethod } from "./wrap.mjs";
 
+/**
+ * Polygon config key: only collect walls with a height, and limited walls, which block in pairs. Used by detection.mjs
+ * for lines the LOS polygon has already cleared of all other walls.
+ */
+export const HEIGHT_WALLS_ONLY = Symbol(`${MOD_ID}.heightWallsOnly`);
 const DESTINATION = Symbol(`${MOD_ID}.destination`);
 const SWEEP_PATH = "foundry.canvas.geometry.ClockwiseSweepPolygon.prototype";
 
@@ -31,11 +36,10 @@ function getHalfDepth(polygon) {
  * Should the polygon ignore this edge because of the wall's height?
  * @param {ClockwiseSweepPolygon} polygon
  * @param {Edge} edge
+ * @param {{bottom: number, top: number}} height
  * @returns {boolean}
  */
-function ignoresEdge(polygon, edge) {
-  const height = getWallHeight(edge.object);
-  if (!height) return false;
+function ignoresEdge(polygon, edge, height) {
   const origin = polygon.origin;
   const destination = polygon[DESTINATION];
   let z = origin.elevation;
@@ -48,7 +52,9 @@ function ignoresEdge(polygon, edge) {
 
 function testEdgeInclusion(wrapped, edge, edgeTypes) {
   if (!wrapped(edge, edgeTypes)) return false;
-  return !ignoresEdge(this, edge);
+  const height = getWallHeight(edge.object);
+  if (height) return !ignoresEdge(this, edge, height);
+  return !this.config[HEIGHT_WALLS_ONLY] || edge.isLimited(this.config.type);
 }
 
 // _testCollision collects its edges through _testEdgeInclusion; remember the destination for it meanwhile.

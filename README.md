@@ -14,7 +14,7 @@ ceiling. This module adds the missing part: walls that are only as tall as you s
 
 ## Compatibility
 
-- **Foundry VTT**: V14
+- **Foundry VTT**: V14, build 14.371 or newer
 - **System**: System-agnostic
 - **Optional**: [libWrapper](https://github.com/ruipin/fvtt-lib-wrapper) is used when active
 - **Works with**: Monk's Wall Enhancement, Monk's Little Details and Simple Cover 5e (see [Other Modules](#working-with-other-modules))
@@ -47,6 +47,8 @@ Below the fields, the sheet shows the elevation range of the wall's levels (a wa
 It warns while you type when:
 
 - **Top is below Bottom**: the height is ignored and the wall blocks at every elevation.
+- **Bottom and Top are the same**: the wall blocks no sight, light or sound, and only stops tokens whose body crosses
+  that elevation.
 - **Bottom or Top lies outside the wall's levels**: a wall never reaches into a level it isn't assigned to, so the
   value only matters for tokens and sources whose elevation is outside their own level's range (token elevation isn't
   tied to the level, so a token can fly above its level's top). To make a wall reach into another level, assign it to
@@ -69,11 +71,13 @@ The **Wall Height** section also appears in Foundry's wall palette (the palette 
 
 ### What the Height Affects
 
-The wall height applies to everything that walls restrict: sight, light, darkness, sound and movement.
+The wall height applies to everything that walls restrict: sight, light, darkness, sound, movement and regions.
 
 - **Vision**: A token sees past a wall when its eyes are above the top or below the bottom. Foundry places a token's
   eyes at half the token's height (its elevation plus half its depth), so a medium token standing on the ground does
-  not see over a 1.5 m wall, but a token standing on a crate does.
+  not see over a 1.5 m wall, but a token standing on a crate does. The world setting **Eye Height** raises the eyes,
+  from 50% (the default) up to 100% of the token's height. At 90%, a 5 ft tall creature sees from 4.5 ft and looks
+  over a 3 ft wall. It has no effect on tokens whose eyes another module has already moved, such as Midi QOL.
 - **Seeing other tokens**: Whether a token can see another token is checked along the line from the viewer's eyes to
   the target, at the height where that line crosses each wall. A token standing on a ledge, a tall creature or a
   flier behind a wall can be seen from below when the line passes over the wall's top, even though the wall blocks
@@ -81,16 +85,23 @@ The wall height applies to everything that walls restrict: sight, light, darknes
   medium token on top of the cliff while that one stands within about 10 ft of the edge. The target still has to be
   lit or within darkvision range as usual. The world setting **See Tokens over Walls** (on by default) turns this off;
   a wall taller than the viewer's eyes then hides every token behind it.
+- **Hiding from above**: By default a wall hides nothing from a token whose eyes are above it. With the world setting
+  **Walls Hide Tokens from Above** (off by default), the line between the two counts here as well: a flier no longer
+  sees a creature hugging the far side of a high wall, just as that creature doesn't see the flier. This also applies
+  to doors and map notes. The ground behind the wall stays visible.
 - **Lights, darkness and sounds**: A light, darkness source or sound above the top or below the bottom of a wall
   shines or is heard past it.
 - **Movement**: A token can move past a wall when its whole body, from its feet to its head, is above the top or
-  below the bottom at the point where it crosses the wall. A token standing exactly on top of a wall passes it.
+  below the bottom at the point where it crosses the wall. A token standing exactly on top of a wall passes it, and so
+  does a token exactly as tall as the opening below the wall.
   Movement that climbs or descends is checked at the elevation where it crosses the wall.
+- **Regions**: The area of a region restricted by walls ignores walls that are above or below the region's own
+  elevation. A region that reaches the ground is checked at the ground.
 
 The visible area of the map (and the fog of war) stays flat: a token sees the ground behind a wall only when its eyes
 are above or below the wall. Tokens behind the wall can still be seen, as described above.
 
-Changing a wall's height updates vision, lighting, sound and planned movement right away.
+Changing a wall's height updates vision, lighting, sound, planned movement and restricted regions right away.
 
 ### Height Labels
 
@@ -125,7 +136,8 @@ wall.
 
 **Simple Cover 5e**
 
-- Works without changes. Cover and line of sight from Simple Cover respect wall heights.
+- Works without changes. Cover and line of sight from Simple Cover respect wall heights. The **Eye Height** setting
+  doesn't change them.
 - Simple Cover draws its lines between the middle heights of the attacker and the target (half the token's height
   above its elevation, less when prone). A wall only gives cover if a line crosses it below its Top. Example: two
   Medium creatures (5 ft) on the ground draw their lines at 2.5 ft, so a wall up to 3 ft gives cover, a wall up to

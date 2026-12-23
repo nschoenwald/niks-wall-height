@@ -12,6 +12,14 @@
       "seeOverWalls": {
         "Name": "Token über Wände hinweg sehen",
         "Hint": "Ein Token sieht ein Token auf einem Vorsprung, eine große Kreatur oder einen Flieger hinter einer Wand, die höher als seine eigenen Augen ist, wenn die Linie zwischen beiden über die Oberkante der Wand führt. Wenn aus, verdeckt eine solche Wand jedes Token dahinter, wie in Foundry ohne dieses Modul. Ausschalten kann auf vollen Szenen mit vielen Wänden mit Höhe die Leistung verbessern."
+      },
+      "hideBehindWalls": {
+        "Name": "Wände verbergen Token vor Blicken von oben",
+        "Hint": "Ein Token, dessen Augen über einer Wand liegen, sieht ein Token dahinter nicht mehr, wenn die Linie zwischen beiden auf die Wand trifft, zum Beispiel eine Kreatur dicht hinter einer hohen Wand. Wenn aus, verbirgt eine Wand nichts vor einem Token, dessen Augen über ihr liegen. Der Boden hinter der Wand bleibt in beiden Fällen sichtbar. Gilt auch für Türen und Kartennotizen."
+      },
+      "eyeHeight": {
+        "Name": "Augenhöhe",
+        "Hint": "Wie hoch die Augen eines Tokens liegen, in Prozent seiner Höhe. Bei 50 % sehen Token von ihrer Mitte aus, wie in Foundry ohne dieses Modul. Bei 90 % sieht eine 1,5 m große Kreatur aus 1,35 m Höhe und blickt über eine 1 m hohe Wand. Ändert nichts an der Deckung."
       }
     },
     "WallConfig": {
@@ -22,6 +30,7 @@
       "NoLimit": "Keine Grenze",
       "LevelRange": "Ebenen dieser Wand: {ranges}.",
       "WarnInverted": "Oben liegt unter Unten. Die Höhe wird ignoriert und die Wand blockiert auf jeder Höhe.",
+      "WarnFlat": "Unten und Oben sind gleich. Die Wand blockiert weder Sicht noch Licht oder Geräusche und hält nur Token auf, deren Körper diese Höhe kreuzt.",
       "WarnNoOverlap": "Dieser Höhenbereich liegt außerhalb aller Ebenen dieser Wand ({ranges}). Die Wand blockiert nur Token und Quellen, deren Höhe außerhalb des Bereichs ihrer Ebene liegt.",
       "WarnOutside": "{field} liegt außerhalb der Ebenen dieser Wand ({ranges}). Das spielt nur für Token und Quellen eine Rolle, deren Höhe außerhalb des Bereichs ihrer Ebene liegt. Eine Wand reicht nie in eine Ebene, der sie nicht zugewiesen ist.",
       "WarnOutsideBoth": "Unten und Oben liegen außerhalb der Ebenen dieser Wand ({ranges}). Sie spielen nur für Token und Quellen eine Rolle, deren Höhe außerhalb des Bereichs ihrer Ebene liegt. Eine Wand reicht nie in eine Ebene, der sie nicht zugewiesen ist."

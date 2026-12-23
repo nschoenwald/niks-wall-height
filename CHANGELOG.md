@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file.
 
+## 14.5.0
+
+### Added
+- **Eye Height**: A new world setting raises the eyes of all tokens, from the middle of the token (as before) up to its full height. At 90%, a 5 ft tall creature can look over a 3 ft wall. Cover isn't affected.
+- **Walls Hide Tokens from Above**: With this new world setting, a wall also hides creatures behind it from a token above it when the line between the two runs into the wall. Off by default.
+- The wall configuration warns when Bottom and Top are the same.
+
+### Fixed
+- **Magical Darkness**: On maps with wall heights, tokens inside magical darkness could see creatures of another size or elevation outside of it when used with Nik's Vision 5e.
+- **Regions**: Regions restricted by walls now update when a wall's height changes, and use their own elevation, so an area high up is no longer cut off by low walls.
+- **Movement**: A token exactly as tall as the opening below a wall can now pass under it. Tokens standing exactly on top of a wall are no longer blocked at some fractional elevations.
+- Clicking the Bottom and Top labels in the wall palette now selects their field for new walls.
+
+### Improved
+- **Performance**: Seeing tokens over walls takes far less work, most noticeably on maps with many walls.
+
+### Changed
+- Requires Foundry 14.371 or newer.
+
 ## 14.4.1
 
 - Verified with Foundry 14.371. Nothing else changes.

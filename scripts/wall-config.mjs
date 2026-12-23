@@ -46,6 +46,7 @@ function getInitialValues(app, mode) {
 function createHeightGroup(app, mode, key, { value, multiple }) {
   const noLimit = game.i18n.localize("NWH.WallConfig.NoLimit");
   const input = createNumberInput({
+    id: `${app.id}-${MOD_ID}-${key}`, // Set here, because the unnamed inputs would all get the application's own id
     name: (mode === "create") ? undefined : `flags.${MOD_ID}.${key}`,
     value,
     placeholder: multiple ? game.i18n.localize("PLACEABLE_PALETTE.MultipleValues") : noLimit,
@@ -92,6 +93,7 @@ function getLevelIds(app, element, mode) {
 function getWarning(ranges, bottom, top, rangeText) {
   if ((bottom !== null) && (top !== null) && (top < bottom)) return game.i18n.localize("NWH.WallConfig.WarnInverted");
   if ((bottom === null) && (top === null)) return null;
+  if (bottom === top) return game.i18n.localize("NWH.WallConfig.WarnFlat");
   if (!overlapsRanges(ranges, bottom ?? -Infinity, top ?? Infinity)) {
     return game.i18n.format("NWH.WallConfig.WarnNoOverlap", { ranges: rangeText });
   }

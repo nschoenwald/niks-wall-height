@@ -12,6 +12,14 @@
       "seeOverWalls": {
         "Name": "See Tokens over Walls",
         "Hint": "A token sees a token standing on a ledge, a tall creature or a flier behind a wall taller than its own eyes when the line between the two passes over the top of the wall. When off, such a wall hides every token behind it, as in Foundry without this module. Turning it off can help performance on busy scenes with many height walls."
+      },
+      "hideBehindWalls": {
+        "Name": "Walls Hide Tokens from Above",
+        "Hint": "A token whose eyes are above a wall no longer sees a token behind it when the line between the two runs into the wall, for example a creature hugging the far side of a high wall. When off, a wall hides nothing from a token whose eyes are above it. The ground behind the wall stays visible either way. Also applies to doors and map notes."
+      },
+      "eyeHeight": {
+        "Name": "Eye Height",
+        "Hint": "How high a token's eyes are, in percent of its height. At 50% tokens see from their middle, as in Foundry without this module. At 90% a 5 ft tall creature sees from 4.5 ft and looks over a 3 ft wall. Doesn't change cover."
       }
     },
     "WallConfig": {
@@ -22,6 +30,7 @@
       "NoLimit": "No limit",
       "LevelRange": "Levels of this wall: {ranges}.",
       "WarnInverted": "Top is below Bottom. The height is ignored and the wall blocks at every elevation.",
+      "WarnFlat": "Bottom and Top are the same. The wall blocks no sight, light or sound, and only stops tokens whose body crosses that elevation.",
       "WarnNoOverlap": "This height range lies outside all of this wall's levels ({ranges}). The wall only blocks tokens and sources whose elevation is outside their level's range.",
       "WarnOutside": "{field} lies outside this wall's levels ({ranges}). It only matters for tokens and sources whose elevation is outside their level's range. A wall never reaches into a level it isn't assigned to.",
       "WarnOutsideBoth": "Bottom and Top lie outside this wall's levels ({ranges}). They only matter for tokens and sources whose elevation is outside their level's range. A wall never reaches into a level it isn't assigned to."
