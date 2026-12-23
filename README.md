@@ -17,7 +17,7 @@ ceiling. This module adds the missing part: walls that are only as tall as you s
 - **Foundry VTT**: V14, build 14.371 or newer
 - **System**: System-agnostic
 - **Optional**: [libWrapper](https://github.com/ruipin/fvtt-lib-wrapper) is used when active
-- **Works with**: Monk's Wall Enhancement, Monk's Little Details and Simple Cover 5e (see [Other Modules](#working-with-other-modules))
+- **Works with**: [Nik's Wall Enhancement](https://github.com/nschoenwald/niks-wall-enhancement), Monk's Wall Enhancement, Monk's Little Details and Simple Cover 5e (see [Other Modules](#working-with-other-modules))
 - **Languages**: English, German and French, see [Languages](#languages).
 
 ---
@@ -123,6 +123,13 @@ wall.
   get the wall heights automatically.
 
 ### Working with Other Modules
+
+**[Nik's Wall Enhancement](https://github.com/nschoenwald/niks-wall-enhancement)**
+
+- **Freehand walls** and **converted drawings** get the height for new walls from the wall palette, like walls you draw.
+- **Split** walls keep their height in both parts. Walls you **drag together**, **join** or move with the arrow keys
+  keep theirs, too.
+- **Wall Scene** walls the scene edge without a height, so the edge always blocks.
 
 **Monk's Wall Enhancement**
 
