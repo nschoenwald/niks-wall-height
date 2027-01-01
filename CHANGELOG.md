@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## 14.6.0
+
+### Added
+- **Solid Regions**: Regions with Foundry's Define Surface behavior can now have solid sides. Hills, platforms and buildings then block sight, light and sound from the side as well, without drawing walls around them, and follow the region when it is moved or reshaped. Blocking movement is a separate option.
+- **Ground Elevation**: Tokens standing on the ground can be raised onto a region's surface when they enter it, and lowered again when they leave. Flying and burrowing tokens are left alone. New tokens placed in such a region start on its surface.
+- All four options are off by default. Find them in the configuration of a region's Define Surface behavior.
+
 ## 14.5.0
 
 ### Added

@@ -6,14 +6,16 @@
 // which the ray crosses the wall, so a ray that rises over a low wall passes it.
 
 import { MOD_ID } from "./constants.mjs";
-import { getWallHeight, passesWall } from "./heights.mjs";
+import { getWallHeight, passesWall, REGION_SIDES } from "./heights.mjs";
 import { wrapMethod } from "./wrap.mjs";
 
 /**
- * Polygon config key: only collect walls with a height, and limited walls, which block in pairs. Used by detection.mjs
- * for lines the LOS polygon has already cleared of all other walls.
+ * Polygon config key: only collect walls that can block a line the LOS polygon has already cleared. Used by
+ * detection.mjs. Values:
+ * - "heights": walls and region sides with a height, and limited walls, which block in pairs.
+ * - "sides": only region sides with a height.
  */
-export const HEIGHT_WALLS_ONLY = Symbol(`${MOD_ID}.heightWallsOnly`);
+export const ONLY = Symbol(`${MOD_ID}.only`);
 const DESTINATION = Symbol(`${MOD_ID}.destination`);
 const SWEEP_PATH = "foundry.canvas.geometry.ClockwiseSweepPolygon.prototype";
 
@@ -53,8 +55,10 @@ function ignoresEdge(polygon, edge, height) {
 function testEdgeInclusion(wrapped, edge, edgeTypes) {
   if (!wrapped(edge, edgeTypes)) return false;
   const height = getWallHeight(edge.object);
+  const only = this.config[ONLY];
+  if ((only === "sides") && (edge.object?.documentName !== REGION_SIDES)) return false;
   if (height) return !ignoresEdge(this, edge, height);
-  return !this.config[HEIGHT_WALLS_ONLY] || edge.isLimited(this.config.type);
+  return !only || ((only === "heights") && edge.isLimited(this.config.type));
 }
 
 // _testCollision collects its edges through _testEdgeInclusion; remember the destination for it meanwhile.

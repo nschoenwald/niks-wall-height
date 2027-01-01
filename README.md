@@ -103,6 +103,45 @@ are above or below the wall. Tokens behind the wall can still be seen, as descri
 
 Changing a wall's height updates vision, lighting, sound, planned movement and restricted regions right away.
 
+### Solid Regions
+
+Foundry's region behavior **Define Surface** adds a horizontal surface at a region's bottom or top. Such a surface has
+no sides: two creatures on the ground see each other straight through a hill. Open the behavior's configuration and use
+the section **Solid Region and Ground (Nik's Wall Height)**:
+
+- **Solid Sides**: The region also blocks along its outline, from its Bottom to its Top. It blocks light, sight and
+  sound as far as the behavior restricts them. The sides follow the region when you move or reshape it.
+- **Sides Block Movement**: Tokens can't walk into the region from the side. Off by default, so they can walk up a hill.
+
+Solid sides always hide creatures behind them from tokens above, independent of the setting **Walls Hide Tokens from
+Above**. They have no effect on regions attached to a token or restricted by walls.
+
+### Ground Elevation
+
+Two more options in the same section:
+
+- **Raise Entering Tokens**: A token standing on the ground is raised onto the surface when it enters the region. This
+  costs no movement. New tokens placed in the region start on its surface, too.
+- **Lower Leaving Tokens**: A token standing on the surface is lowered to the ground below when it leaves the region.
+
+The region's own elevation decides who is raised: only tokens between its Bottom and Top.
+
+| Region | Bottom | Top | Placement | Options |
+|---|---|---|---|---|
+| Hill, 10 ft high | 0 | 10 | Top | Solid Sides, Raise, Lower |
+| Cliff or platform to climb | 0 | 10 | Top | Solid Sides, Sides Block Movement |
+| Bridge at 10 ft, with space underneath | 10 | 10 | Bottom | none needed |
+
+- Flying, burrowing and hovering tokens (any token not standing on the ground or a surface) keep their elevation. So do
+  movements for which you choose an elevation yourself.
+- The center of the token decides whether it is inside. Stairs work with several regions, each on top of the last.
+- While dragging, the ruler still shows the old elevation. The token changes it as it moves.
+- Other behaviors of the region, such as difficult terrain, only affect tokens within its elevation range. A token on
+  top usually isn't.
+- **D&D 5e falling**: Leave **Lower Leaving Tokens** off for cliffs, so the system can mark a token walking off the edge
+  as falling. Once a scene has a surface that restricts movement, the system only knows those surfaces as ground. Add a
+  region with a surface at ground level, too.
+
 ### Height Labels
 
 On the Walls layer, walls with a height show their range at their midpoint (`≤ 5 ft`, `≥ 10 ft`, `10–12 ft`). The

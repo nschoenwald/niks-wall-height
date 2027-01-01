@@ -2,15 +2,18 @@
 
 import { MOD_ID } from "./constants.mjs";
 
+/** The `documentName` of the object that owns the edges of a region with solid sides, see sides.mjs. */
+export const REGION_SIDES = "RegionSides";
+
 /**
- * The height range of a wall, or null if the wall has none (it then blocks at every elevation of its levels).
+ * The height range of a wall or of the solid sides of a region, or null if the wall has none (it then blocks at every elevation of its levels).
  * A range whose top is below its bottom is invalid and ignored.
  * @param {WallDocument|Wall|Edge["object"]} object   The wall document or placeable (an Edge's `object`)
  * @returns {{bottom: number, top: number}|null}
  */
 export function getWallHeight(object) {
   const doc = object?.document ?? object;
-  if (doc?.documentName !== "Wall") return null;
+  if ((doc?.documentName !== "Wall") && (doc?.documentName !== REGION_SIDES)) return null;
   const flags = doc.flags?.[MOD_ID];
   if (!flags) return null;
   const bottom = Number.isFinite(flags.bottom) ? flags.bottom : -Infinity;

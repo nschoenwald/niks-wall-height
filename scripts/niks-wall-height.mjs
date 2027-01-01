@@ -1,11 +1,14 @@
 import { registerCompatibility } from "./compat.mjs";
 import { MOD_ID } from "./constants.mjs";
-import { registerDetectionHooks, registerDetectionPatches, registerDetectionSettings } from "./detection.mjs";
+import { clearSceneHeights, registerDetectionHooks, registerDetectionPatches, registerDetectionSettings } from "./detection.mjs";
 import { patchWallCreation, registerDefaults } from "./defaults.mjs";
 import { registerEyePatches, registerEyeSetting } from "./eyes.mjs";
+import { registerGroundHooks, registerGroundPatches } from "./ground.mjs";
 import { refreshAllLabels, refreshLabel, registerLabels } from "./labels.mjs";
 import { registerPolygonPatches } from "./polygon.mjs";
 import { registerRegionPatches } from "./regions.mjs";
+import { registerSides } from "./sides.mjs";
+import { registerSurfaceConfig } from "./surface-config.mjs";
 import { registerWallConfig } from "./wall-config.mjs";
 
 function registerSettings() {
@@ -56,6 +59,9 @@ Hooks.once("init", () => {
   registerLabels();
   registerCompatibility();
   registerDetectionHooks();
+  registerSides(clearSceneHeights);
+  registerGroundHooks();
+  registerSurfaceConfig();
   Hooks.on("updateWall", onUpdateWall);
 });
 
@@ -67,5 +73,6 @@ Hooks.once("setup", () => {
   registerDetectionPatches();
   registerRegionPatches();
   registerEyePatches();
+  registerGroundPatches();
   patchWallCreation();
 });

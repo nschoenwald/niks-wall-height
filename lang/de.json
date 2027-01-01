@@ -34,6 +34,25 @@
       "WarnNoOverlap": "Dieser Höhenbereich liegt außerhalb aller Ebenen dieser Wand ({ranges}). Die Wand blockiert nur Token und Quellen, deren Höhe außerhalb des Bereichs ihrer Ebene liegt.",
       "WarnOutside": "{field} liegt außerhalb der Ebenen dieser Wand ({ranges}). Das spielt nur für Token und Quellen eine Rolle, deren Höhe außerhalb des Bereichs ihrer Ebene liegt. Eine Wand reicht nie in eine Ebene, der sie nicht zugewiesen ist.",
       "WarnOutsideBoth": "Unten und Oben liegen außerhalb der Ebenen dieser Wand ({ranges}). Sie spielen nur für Token und Quellen eine Rolle, deren Höhe außerhalb des Bereichs ihrer Ebene liegt. Eine Wand reicht nie in eine Ebene, der sie nicht zugewiesen ist."
+    },
+    "SurfaceConfig": {
+      "Legend": "Massive Region und Boden (Nik's Wall Height)",
+      "solid": {
+        "Label": "Massive Seiten",
+        "Hint": "Die Region blockiert auch entlang ihres Umrisses, von Unten bis Oben, was dieses Verhalten an Licht, Sicht und Geräuschen einschränkt. Für Hügel, Plattformen und Gebäude. Wirkt nicht bei Regionen, die an ein Token angeheftet oder durch Wände eingeschränkt sind."
+      },
+      "solidMove": {
+        "Label": "Seiten blockieren Bewegung",
+        "Hint": "Token können die Region nicht von der Seite betreten und werden daher auch nicht angehoben. Token auf Höhe der Oberkante oder darüber können sich auf sie bewegen."
+      },
+      "raise": {
+        "Label": "Eintretende Token anheben",
+        "Hint": "Ein Token, das auf dem Boden steht, wird auf die Oberfläche gehoben, wenn es die Region zwischen Unten und Oben betritt. Token unterhalb von Unten gehen darunter hindurch. Gilt nicht für fliegende oder grabende Token."
+      },
+      "lower": {
+        "Label": "Austretende Token absenken",
+        "Hint": "Ein Token, das auf der Oberfläche steht, wird auf den Boden darunter gesenkt, wenn es die Region verlässt. Bei Klippen in D&D 5e ausgeschaltet lassen, damit das System das Token als fallend markieren kann."
+      }
     }
   }
 }

@@ -92,6 +92,31 @@ class RegionDocument {
   _computeShapeConstraint(origin) { return origin; }
 }
 
+/** The changes core would be told about, as [level id, restriction types]. */
+export const edgeChanges = [];
+class WallDocument {
+  _onEdgeChange(level, edge, prior, types) { edgeChanges.push([level.id, [...types].sort()]); }
+}
+// The parts of the core class that ground.mjs relies on, on a grid of 100 px squares
+class TokenDocument {
+  constructor(source) {
+    this._source = { x: 0, y: 0, elevation: 0, width: 1, height: 1, depth: 1, shape: 4, level: "level", ...source };
+    Object.assign(this, { id: "token", parent: canvas.scene, movementAction: "walk", level: "level" });
+  }
+  getCenterPoint({ x, y, width = 1, height = 1 }) { return { x: x + width * 50, y: y + height * 50 }; }
+  getCompleteMovementPath([from, to]) {
+    const n = Math.max(Math.abs(to.x - from.x), Math.abs(to.y - from.y)) / 100;
+    const path = [from];
+    for (let i = 1; i < n; i++) {
+      path.push({ ...to, x: Math.round(Math.mix(from.x, to.x, i / n)), y: Math.round(Math.mix(from.y, to.y, i / n)),
+        snapped: true, intermediate: true });
+    }
+    return [...path, to];
+  }
+  updateSource(changes) { Object.assign(this._source, changes); }
+  async _preUpdate(changes, options) { this.received = options.movement?.[this.id]?.waypoints; }
+}
+
 /** The module settings' registrations and values. */
 export const settings = new Map();
 const settingValues = new Map();
@@ -108,7 +133,8 @@ export async function setup() {
   globalThis.PIXI = { Rectangle, Polygon, Circle, Point };
   await import(`${root}/common/primitives/_module.mjs`);
   globalThis.CONST = await import(`${root}/common/constants.mjs`);
-  globalThis.CONFIG = { debug: {}, Canvas: { polygonBackends: {} } };
+  const actions = { walk: {}, fly: {}, jump: {}, blink: { teleport: true }, displace: { teleport: true } };
+  globalThis.CONFIG = { debug: {}, Canvas: { polygonBackends: {} }, Token: { movement: { actions } } };
   const utils = { ...await import(`${root}/common/utils/helpers.mjs`), ...await import(`${root}/common/utils/geometry.mjs`) };
   globalThis.foundry = { utils };
   Sweep = (await import(`${root}/client/canvas/geometry/clockwise-sweep.mjs`)).default;
@@ -118,13 +144,13 @@ export async function setup() {
   Object.assign(foundry, {
     applications: { fields: {} },
     canvas: {
-      geometry: { ClockwiseSweepPolygon: Sweep, PointSourcePolygon },
+      geometry: { ClockwiseSweepPolygon: Sweep, PointSourcePolygon, edges: { Edge } },
       layers: { WallsLayer: class { _createDragPreviewData() { return {}; } } },
       placeables: { Token },
       sources: { PointMovementSource }
     },
     data: { fields: { NumberField: class {} } },
-    documents: { Level, RegionDocument }
+    documents: { Level, RegionDocument, TokenDocument, WallDocument }
   });
   const { default: DetectionMode } = await import(`${root}/client/canvas/perception/detection-mode.mjs`);
   foundry.canvas.perception = { DetectionMode };
@@ -148,12 +174,20 @@ export async function setup() {
 export function createScene(walls = []) {
   const rect = new Rectangle(0, 0, SIZE, SIZE);
   const scene = {
-    id: "scene", initializedEdges: true, initializeEdges() {}, levels: [], walls: [], grid: { distance: 5 },
+    id: "scene", initializedEdges: true, initializeEdges() {}, levels: [], walls: [], grid: { distance: 5, size: 100 },
     dimensions: { rect, sceneRect: rect, width: SIZE, height: SIZE, maxR: MAX_RADIUS, size: 100, distance: 5 },
-    testSurfaceCollision: () => false
+    testSurfaceCollision: () => false,
+    regions: Object.assign(new Map(), { [Symbol.iterator]() { return this.values(); } }),
+    getSurfaces() {
+      return Array.from(this.regions).map(region => {
+        const { placement, move } = region.behaviors[0].system;
+        return { region, move, elevation: region.elevation[placement] };
+      }).sort((a, b) => a.elevation - b.elevation);
+    }
   };
   const level = Object.assign(new Level(), { id: "level", parent: scene, elevation: { base: 0, bottom: 0, top: 100 } });
   scene.levels.push(level);
+  scene.levels.get = id => scene.levels.find(l => l.id === id);
   level.edges = new Edges(level);
   const bounds = [[0, 0, SIZE, 0], [SIZE, 0, SIZE, SIZE], [SIZE, SIZE, 0, SIZE], [0, SIZE, 0, 0]].map(c => ({ c }));
   for (const [i, { c, bottom, top, ...data }] of [...walls, ...bounds].entries()) {
@@ -164,7 +198,30 @@ export function createScene(walls = []) {
   }
   Object.assign(canvas, { scene, level });
   callHook("canvasTearDown");
+  callHook("initializeEdges", scene);
   return level;
+}
+
+/**
+ * Add a rectangular region with a Define Surface behavior to the canvas scene.
+ * @param {number[]} rect     [x0, y0, x1, y1]
+ * @param {object} flags      The module's flags of the behavior
+ * @param {object} [system]   The behavior's own data
+ */
+export function addRegion(id, [x0, y0, x1, y1], [bottom, top], flags, { system, ...data } = {}) {
+  const { scene } = canvas;
+  const polygon = new Polygon([x0, y0, x1, y0, x1, y1, x0, y1]);
+  const path = [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }];
+  const region = {
+    id, parent: scene, active: true, attachment: { token: null }, restriction: { enabled: false }, levels: new Set(),
+    elevation: { bottom, top }, includedInLevel: () => true,
+    polygonTree: { testPoint: ({ x, y }) => polygon.contains(x, y), *[Symbol.iterator]() { yield { path }; } },
+    behaviors: [{ type: "defineSurface", disabled: false, flags: { "niks-wall-height": flags },
+      system: { placement: "top", light: true, sight: true, sound: true, move: true, ...system } }],
+    ...data
+  };
+  scene.regions.set(id, region);
+  return region;
 }
 
 /** Can a viewer with its eyes at `origin` see `point`? Goes through core's DetectionMode._testCollision. */

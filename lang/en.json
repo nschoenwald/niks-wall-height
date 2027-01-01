@@ -34,6 +34,25 @@
       "WarnNoOverlap": "This height range lies outside all of this wall's levels ({ranges}). The wall only blocks tokens and sources whose elevation is outside their level's range.",
       "WarnOutside": "{field} lies outside this wall's levels ({ranges}). It only matters for tokens and sources whose elevation is outside their level's range. A wall never reaches into a level it isn't assigned to.",
       "WarnOutsideBoth": "Bottom and Top lie outside this wall's levels ({ranges}). They only matter for tokens and sources whose elevation is outside their level's range. A wall never reaches into a level it isn't assigned to."
+    },
+    "SurfaceConfig": {
+      "Legend": "Solid Region and Ground (Nik's Wall Height)",
+      "solid": {
+        "Label": "Solid Sides",
+        "Hint": "The region also blocks along its outline, from its Bottom to its Top. The sides block the same light, sight and sound as the surface. Use it for hills, platforms and buildings. Has no effect on regions attached to a token or restricted by walls."
+      },
+      "solidMove": {
+        "Label": "Sides Block Movement",
+        "Hint": "Tokens can't walk into the region from the side, so they aren't raised either. Tokens at the height of the Top or above can move onto it."
+      },
+      "raise": {
+        "Label": "Raise Entering Tokens",
+        "Hint": "A token standing on the ground is raised onto the surface when it enters the region between its Bottom and Top. Tokens below the Bottom walk underneath. Doesn't affect flying or burrowing tokens."
+      },
+      "lower": {
+        "Label": "Lower Leaving Tokens",
+        "Hint": "A token standing on the surface is lowered to the ground below when it leaves the region. Leave this off for cliffs in D&D 5e, so the system can mark the token as falling."
+      }
     }
   }
 }

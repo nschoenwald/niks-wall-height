@@ -7,36 +7,41 @@
 // elevation the ray crosses it:
 // - "seeOverWalls": the polygon says "blocked", but the line passes over (or under) the wall.
 // - "hideBehindWalls": the polygon says "visible", but the line runs into a wall the eyes are above (or below).
+// The solid sides of regions always hide what is behind them, like core's surfaces do, whatever "hideBehindWalls" says.
 // The ray is only cast when a height in the scene can change the result for these two elevations.
 
 import { MOD_ID } from "./constants.mjs";
 import { getWallHeight, mayEnterRange, mayLeaveRange } from "./heights.mjs";
-import { HEIGHT_WALLS_ONLY } from "./polygon.mjs";
+import { ONLY } from "./polygon.mjs";
+import { getSightSideRanges } from "./sides.mjs";
 import { wrapMethod } from "./wrap.mjs";
 
 /** The world settings, cached because the wrapper runs for every visibility test point. */
 const enabled = { seeOverWalls: true, hideBehindWalls: false };
 
-/** The distinct wall heights of each scene. Cleared when walls change. */
+/** The distinct heights of each scene's walls and region sides. Cleared when walls or regions change. */
 const sceneHeights = new Map();
 
+function getDistinct(heights) {
+  const distinct = new Map();
+  for (const height of heights) if (height) distinct.set(`${height.bottom}|${height.top}`, height);
+  return Array.from(distinct.values());
+}
+
+/** @returns {{all: {bottom: number, top: number}[], sides: {bottom: number, top: number}[]}} */
 function getSceneHeights(scene) {
-  if (!scene) return [];
+  if (!scene) return { all: [], sides: [] };
   let heights = sceneHeights.get(scene.id);
   if (!heights) {
-    const distinct = new Map();
-    for (const wall of scene.walls) {
-      const height = getWallHeight(wall);
-      if (height) distinct.set(`${height.bottom}|${height.top}`, height);
-    }
-    heights = Array.from(distinct.values());
+    const sides = getSightSideRanges(scene);
+    heights = { all: getDistinct([...Array.from(scene.walls, getWallHeight), ...sides]), sides: getDistinct(sides) };
     sceneHeights.set(scene.id, heights);
   }
   return heights;
 }
 
-function clearCache(doc) {
-  sceneHeights.delete(doc.parent?.id);
+export function clearSceneHeights(scene) {
+  sceneHeights.delete(scene?.id);
 }
 
 /**
@@ -49,7 +54,7 @@ function isBeyondRadius({ hasLimitedRadius, radius }, origin, point) {
 
 function testCollision(wrapped, visionSource, test, configOrLos, ...args) {
   const collides = wrapped(visionSource, test, configOrLos, ...args);
-  if (!(collides ? enabled.seeOverWalls : enabled.hideBehindWalls)) return collides;
+  if (collides && !enabled.seeOverWalls) return true;
   // Without a polygon, core has already cast a ray
   if (!(configOrLos instanceof foundry.canvas.geometry.PointSourcePolygon)) return collides;
   const origin = visionSource.origin;
@@ -58,16 +63,19 @@ function testCollision(wrapped, visionSource, test, configOrLos, ...args) {
   // At the eyes' elevation the ray drops the same walls as the polygon did
   if (!Number.isFinite(z0) || !Number.isFinite(z1) || (z0 === z1)) return collides;
 
+  const { all, sides } = getSceneHeights(canvas.scene);
+  const heights = (collides || enabled.hideBehindWalls) ? all : sides;
+  if (!heights.length) return collides;
+
   // The polygon's bounding box covers the whole scene. Without it, core only collects the walls along the ray.
   const config = { ...configOrLos.config, boundingBox: undefined };
-  const heights = getSceneHeights(canvas.scene);
   if (collides) {
     if (!heights.some(h => mayLeaveRange(h, z0, z1)) || isBeyondRadius(config, origin, test.point)) return true;
     return wrapped(visionSource, test, config, ...args);
   }
   if (!heights.some(h => mayEnterRange(h, z0, z1))) return false;
   // The polygon has settled everything but the walls it left out because of their height, also the vision angle
-  return wrapped(visionSource, test, { ...config, angle: 360, [HEIGHT_WALLS_ONLY]: true }, ...args);
+  return wrapped(visionSource, test, { ...config, angle: 360, [ONLY]: enabled.hideBehindWalls ? "heights" : "sides" }, ...args);
 }
 
 function registerToggle(key) {
@@ -92,7 +100,7 @@ export function registerDetectionSettings() {
 }
 
 export function registerDetectionHooks() {
-  for (const hook of ["createWall", "updateWall", "deleteWall"]) Hooks.on(hook, clearCache);
+  for (const hook of ["createWall", "updateWall", "deleteWall"]) Hooks.on(hook, wall => clearSceneHeights(wall.parent));
   Hooks.on("canvasTearDown", () => sceneHeights.clear());
 }
 
